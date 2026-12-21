@@ -1,4 +1,4 @@
-import { useRef, useState,useEffect } from "react";
+import { useRef, useState,useEffect, useCallback } from "react";
 
 import Places from "./components/Places.jsx";
 import { AVAILABLE_PLACES } from "./data.js";
@@ -6,11 +6,15 @@ import Modal from "./components/Modal.jsx";
 import DeleteConfirmation from "./components/DeleteConfirmation.jsx";
 import logoImg from "./assets/logo.png";
 import { sortPlacesByDistance } from "./loc.js";
+const storeIds = JSON.parse(localStorage.getItem("selectedPlaces"))||[];
+const storePlaces = storeIds.map(id=>AVAILABLE_PLACES.find((place)=>place.id === id))
 function App() {
   const modal = useRef();
   const selectedPlace = useRef();
-  const [pickedPlaces, setPickedPlaces] = useState([]);
+  const [pickedPlaces, setPickedPlaces] = useState(storePlaces);
   const [avilableplaces,setAvilablePlaces] = useState([])
+  const[isOpen,setIsOpen]= useState(false);
+
   useEffect(()=>{
     navigator.geolocation.getCurrentPosition((position) => {
     const sortedPlace = sortPlacesByDistance(
@@ -25,12 +29,12 @@ function App() {
   
 
   function handleStartRemovePlace(id) {
-    modal.current.open();
+    setIsOpen(true);
     selectedPlace.current = id;
   }
 
   function handleStopRemovePlace() {
-    modal.current.close();
+   setIsOpen(false);
   }
 
   function handleSelectPlace(id) {
@@ -46,17 +50,20 @@ function App() {
       localStorage.setItem("selectedPlaces",JSON.stringify([id,...storeIds]))
     }
   }
-
+const handleRemovePlace = useCallback(
   function handleRemovePlace() {
     setPickedPlaces((prevPickedPlaces) =>
       prevPickedPlaces.filter((place) => place.id !== selectedPlace.current),
     );
     modal.current.close();
-  }
+     const storeIds = JSON.parse(localStorage.getItem("selectedPlaces"))||[];
+   localStorage.setItem('selectedPlaces',JSON.stringify(storeIds.filter((id)=>id!==selectedPlace.current)))
+  },[])
 
   return (
     <>
-      <Modal ref={modal}>
+      <Modal open={isOpen}>
+       
         <DeleteConfirmation
           onCancel={handleStopRemovePlace}
           onConfirm={handleRemovePlace}

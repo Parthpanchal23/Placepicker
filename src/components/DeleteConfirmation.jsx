@@ -1,4 +1,18 @@
+import { useEffect } from "react";
+import Progressbar from "./Progressbar";
+const TIMMER= 3000;
 export default function DeleteConfirmation({ onConfirm, onCancel }) {
+  
+  useEffect(()=>{
+    console.log("Timmer set")
+    const timer = setTimeout(() => {
+      onConfirm()
+    }, TIMMER);
+    return()=>{
+      console.log("Cleannig up Timer ");
+      clearTimeout(timer);
+    }
+  },[onConfirm])
   return (
     <div id="delete-confirmation">
       <h2>Are you sure?</h2>
@@ -11,6 +25,7 @@ export default function DeleteConfirmation({ onConfirm, onCancel }) {
           Yes
         </button>
       </div>
+      <Progressbar timer={TIMMER}/>
     </div>
   );
 }
